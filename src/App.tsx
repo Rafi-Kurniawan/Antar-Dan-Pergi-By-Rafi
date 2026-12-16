@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BuyerApp } from './components/buyer/BuyerApp';
 import { ToastAndWaDrawer } from './components/ui/ToastAndWaDrawer';
+import { supabase } from './lib/supabase';
 import { useAppStore } from './store/useAppStore';
 import type { Role } from './types/domain';
 
@@ -40,8 +41,39 @@ export function App() {
   const updateAccessibility = useAppStore((s) => s.updateAccessibility);
   const waLogs = useAppStore((s) => s.waLogs);
   const setWaDrawerOpen = useAppStore((s) => s.setWaDrawerOpen);
+  const dbConnected = useAppStore((s) => s.dbConnected);
+  const hydrateFromSupabase = useAppStore((s) => s.hydrateFromSupabase);
 
   const [a11yOpen, setA11yOpen] = useState(false);
+
+  // Hydrate initial state from Supabase & subscribe to Realtime changes
+  useEffect(() => {
+    void hydrateFromSupabase();
+    const client = supabase;
+    if (!client) return;
+
+    let refreshTimer: number | undefined;
+    const scheduleRefresh = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        void hydrateFromSupabase();
+      }, 450);
+    };
+
+    const channel = client
+      .channel('ambil-dan-pergi-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pesanan' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rute' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'slot' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'produk' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wa_notifications' }, scheduleRefresh)
+      .subscribe();
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+      void client.removeChannel(channel);
+    };
+  }, [hydrateFromSupabase]);
 
   const unreadWa = waLogs.filter((w) => !w.dibaca).length;
 
@@ -71,8 +103,14 @@ export function App() {
                 <p className="font-extrabold text-base sm:text-lg tracking-tight text-tanah">
                   Ambil dan Pergi
                 </p>
-                <p className="text-[11px] font-semibold text-daun hidden sm:block">
-                  Pre-order Lapak & Antar Gabungan
+                <p className="text-[11px] font-semibold text-daun hidden sm:flex items-center gap-1.5">
+                  <span>Pre-order Lapak & Antar Gabungan</span>
+                  {dbConnected && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-daun-muda px-2 py-0.5 text-[10px] font-extrabold text-daun">
+                      <span className="w-1.5 h-1.5 rounded-full bg-daun" />
+                      Supabase Live
+                    </span>
+                  )}
                 </p>
               </div>
             </button>

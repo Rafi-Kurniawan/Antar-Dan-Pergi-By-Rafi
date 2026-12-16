@@ -21,6 +21,20 @@ import {
   playNotificationChime,
 } from '../lib/format';
 import { detectZoneForPoint } from '../lib/geo';
+import {
+  dbDeleteProduk,
+  dbDeleteTitikSerah,
+  dbDeleteZona,
+  dbUpsertConfig,
+  dbUpsertOrders,
+  dbUpsertProduk,
+  dbUpsertRoutes,
+  dbUpsertSlots,
+  dbUpsertTitikSerah,
+  dbUpsertWa,
+  dbUpsertZones,
+  fetchAllFromSupabase,
+} from '../lib/supabase';
 import type {
   AccessibilityPrefs,
   CartItem,
@@ -78,6 +92,8 @@ interface AppState {
   accessibility: AccessibilityPrefs;
   toast: ToastMessage | null;
   waDrawerOpen: boolean;
+  dbConnected: boolean;
+  hydrateFromSupabase: () => Promise<void>;
 
   // Domain Data
   lapak: Lapak;
@@ -193,6 +209,24 @@ export const useAppStore = create<AppState>()(
       },
       toast: null,
       waDrawerOpen: false,
+      dbConnected: false,
+
+      hydrateFromSupabase: async () => {
+        const remote = await fetchAllFromSupabase();
+        if (!remote) return;
+        set((s) => ({
+          dbConnected: true,
+          lapak: remote.lapak ?? s.lapak,
+          config: remote.config ?? s.config,
+          produk: remote.produk.length > 0 ? remote.produk : s.produk,
+          zones: remote.zones.length > 0 ? remote.zones : s.zones,
+          titikSerah: remote.titikSerah.length > 0 ? remote.titikSerah : s.titikSerah,
+          slots: remote.slots.length > 0 ? remote.slots : s.slots,
+          orders: remote.orders.length > 0 ? remote.orders : s.orders,
+          routes: remote.routes.length > 0 ? remote.routes : s.routes,
+          waLogs: remote.waLogs.length > 0 ? remote.waLogs : s.waLogs,
+        }));
+      },
 
       lapak: SEED_LAPAK,
       config: SEED_CONFIG,
@@ -412,6 +446,11 @@ export const useAppStore = create<AppState>()(
           waLogs: nextWa,
         });
 
+        void dbUpsertOrders([newOrder]);
+        void dbUpsertProduk(nextProduk.filter((p) => items.some((i) => i.produkId === p.id)));
+        void dbUpsertSlots(nextSlots.filter((sl) => sl.id === slot.id));
+        void dbUpsertWa(nextWa);
+
         return newOrder;
       },
 
@@ -455,6 +494,9 @@ export const useAppStore = create<AppState>()(
           buyerScreen: 'lacak',
           activeTrackOrderId: orderId,
         });
+        const paidOrder = nextOrders.find((o) => o.id === orderId);
+        if (paidOrder) void dbUpsertOrders([paidOrder]);
+        void dbUpsertWa(nextWa);
         state.showToast('Pembayaran QRIS Berhasil!', `Pesanan ${order.kode} diteruskan ke Lapak Antar Dan Pergi.`);
       },
 
@@ -506,6 +548,11 @@ export const useAppStore = create<AppState>()(
           slots: nextSlots,
           waLogs: nextWa,
         });
+        const expiredOrder = nextOrders.find((o) => o.id === orderId);
+        if (expiredOrder) void dbUpsertOrders([expiredOrder]);
+        void dbUpsertProduk(nextProduk.filter((p) => order.items.some((i) => i.produkId === p.id)));
+        void dbUpsertSlots(nextSlots.filter((sl) => sl.id === order.slotId));
+        void dbUpsertWa(nextWa);
         state.showToast(
           'Pesanan QRIS Dibatalkan Otomatis',
           `Stok ${order.items.length} produk & kuota slot berhasil dikembalikan (AC-03).`,
@@ -599,13 +646,16 @@ export const useAppStore = create<AppState>()(
           statusLog: [{ status: 'DIBAYAR', waktu: formatTimeShort(), oleh: 'Tetangga 1 Zona' }],
         };
 
+        const nextSlots = state.slots.map((s) =>
+          s.id === slotId ? { ...s, terisi: Math.min(s.kuota, s.terisi + 1) } : s
+        );
         set({
           orders: [neighborOrder, ...state.orders],
-          slots: state.slots.map((s) =>
-            s.id === slotId ? { ...s, terisi: Math.min(s.kuota, s.terisi + 1) } : s
-          ),
+          slots: nextSlots,
           orderSeq: nextSeq,
         });
+        void dbUpsertOrders([neighborOrder]);
+        void dbUpsertSlots(nextSlots.filter((s) => s.id === slotId));
         state.showToast(
           `${nama} ikut batch ${zona.nama}!`,
           'Ongkir patungan makin murah karena dibagi lebih banyak pesanan.'
@@ -615,9 +665,10 @@ export const useAppStore = create<AppState>()(
       upsertProduk: (item) => {
         const state = get();
         if (item.id) {
-          set({
-            produk: state.produk.map((p) => (p.id === item.id ? { ...p, ...item } : p)),
-          });
+          const updatedList = state.produk.map((p) => (p.id === item.id ? { ...p, ...item } : p));
+          set({ produk: updatedList });
+          const updated = updatedList.find((p) => p.id === item.id);
+          if (updated) void dbUpsertProduk([updated]);
           state.showToast('Produk diperbarui', item.nama);
         } else {
           const created: Produk = {
@@ -626,37 +677,44 @@ export const useAppStore = create<AppState>()(
             lapakId: state.lapak.id,
           };
           set({ produk: [created, ...state.produk] });
+          void dbUpsertProduk([created]);
           state.showToast('Produk ditambahkan', created.nama);
         }
       },
 
-      deleteProduk: (produkId) =>
-        set((s) => ({ produk: s.produk.filter((p) => p.id !== produkId) })),
+      deleteProduk: (produkId) => {
+        set((s) => ({ produk: s.produk.filter((p) => p.id !== produkId) }));
+        void dbDeleteProduk(produkId);
+      },
 
-      adjustStock: (produkId, delta) =>
+      adjustStock: (produkId, delta) => {
         set((s) => ({
           produk: s.produk.map((p) =>
             p.id === produkId ? { ...p, stokHarian: Math.max(0, p.stokHarian + delta) } : p
           ),
-        })),
+        }));
+        const updated = get().produk.find((p) => p.id === produkId);
+        if (updated) void dbUpsertProduk([updated]);
+      },
 
-      updateSlot: (slotId, patch) =>
+      updateSlot: (slotId, patch) => {
         set((s) => ({
           slots: s.slots.map((sl) => (sl.id === slotId ? { ...sl, ...patch } : sl)),
-        })),
+        }));
+        const updated = get().slots.find((sl) => sl.id === slotId);
+        if (updated) void dbUpsertSlots([updated]);
+      },
 
-      addSlot: (slot) =>
-        set((s) => ({
-          slots: [
-            ...s.slots,
-            {
-              ...slot,
-              id: `slot-${Date.now()}`,
-              lapakId: s.lapak.id,
-              terisi: 0,
-            },
-          ],
-        })),
+      addSlot: (slot) => {
+        const created: Slot = {
+          ...slot,
+          id: `slot-${Date.now()}`,
+          lapakId: get().lapak.id,
+          terisi: 0,
+        };
+        set((s) => ({ slots: [...s.slots, created] }));
+        void dbUpsertSlots([created]);
+      },
 
       updateOrderStatus: (orderId, status, oleh, keterangan) => {
         const state = get();
@@ -693,6 +751,9 @@ export const useAppStore = create<AppState>()(
         }
 
         set({ orders: nextOrders, waLogs: nextWa });
+        const updOrder = nextOrders.find((o) => o.id === orderId);
+        if (updOrder) void dbUpsertOrders([updOrder]);
+        void dbUpsertWa(nextWa);
         state.showToast(`Status ${target.kode} → ${status.replace('_', ' ')}`, 'Notifikasi WhatsApp terkirim < 3 detik.');
       },
 
@@ -784,6 +845,12 @@ export const useAppStore = create<AppState>()(
           slots: nextSlots,
           waLogs: nextWa,
         });
+
+        void dbUpsertRoutes(newRoutes).then(() =>
+          dbUpsertOrders(nextOrders.filter((o) => updatedOrderMap.has(o.id)))
+        );
+        void dbUpsertSlots(nextSlots.filter((sl) => sl.id === slotId));
+        void dbUpsertWa(nextWa);
 
         state.showToast(
           `Batching Selesai: ${newRoutes.length} Rute Terbentuk!`,
@@ -932,6 +999,10 @@ export const useAppStore = create<AppState>()(
         }
 
         set({ routes: nextRoutes, orders: nextOrders, waLogs: nextWa });
+        const updRute = nextRoutes.find((r) => r.id === ruteId);
+        if (updRute) void dbUpsertRoutes([updRute]);
+        void dbUpsertOrders(nextOrders.filter((o) => stopOrderIds.has(o.id)));
+        void dbUpsertWa(nextWa);
         state.showToast(
           `${rute.kode} Dalam Perjalanan!`,
           `Semua ${rute.stops.length} kantong dikonfirmasi dijemput & WA pembeli terkirim.`
@@ -1035,6 +1106,11 @@ export const useAppStore = create<AppState>()(
         if (state.accessibility.soundEnabled) playNotificationChime();
 
         set({ routes: nextRoutes, orders: nextOrders, waLogs: nextWa });
+        const updRute = nextRoutes.find((r) => r.id === ruteId);
+        const updOrd = nextOrders.find((o) => o.id === order.id);
+        if (updRute) void dbUpsertRoutes([updRute]);
+        if (updOrd) void dbUpsertOrders([updOrd]);
+        void dbUpsertWa(nextWa);
         state.showToast(
           `Stop #${stop.urutan} (${order.kode}) Selesai!`,
           allDone
@@ -1048,37 +1124,43 @@ export const useAppStore = create<AppState>()(
       upsertZona: (zona) => {
         const state = get();
         if (zona.id) {
-          set({
-            zones: state.zones.map((z) => (z.id === zona.id ? { ...z, ...zona } : z)),
-          });
+          const next = state.zones.map((z) => (z.id === zona.id ? { ...z, ...zona } : z));
+          set({ zones: next });
+          const upd = next.find((z) => z.id === zona.id);
+          if (upd) void dbUpsertZones([upd]);
           state.showToast('Zona diperbarui', zona.nama);
         } else {
-          set({
-            zones: [...state.zones, { ...zona, id: `zona-${Date.now()}` }],
-          });
+          const created: Zona = { ...zona, id: `zona-${Date.now()}` };
+          set({ zones: [...state.zones, created] });
+          void dbUpsertZones([created]);
           state.showToast('Zona baru ditambahkan', zona.nama);
         }
       },
 
-      deleteZona: (zonaId) =>
+      deleteZona: (zonaId) => {
         set((s) => ({
           zones: s.zones.filter((z) => z.id !== zonaId),
           titikSerah: s.titikSerah.filter((t) => t.zonaId !== zonaId),
-        })),
+        }));
+        void dbDeleteZona(zonaId);
+      },
 
       addTitikSerah: (ts) => {
         const state = get();
-        set({
-          titikSerah: [...state.titikSerah, { ...ts, id: `ts-${Date.now()}` }],
-        });
+        const created: TitikSerah = { ...ts, id: `ts-${Date.now()}` };
+        set({ titikSerah: [...state.titikSerah, created] });
+        void dbUpsertTitikSerah([created]);
         state.showToast('Titik serah kolektif ditambahkan', ts.nama);
       },
 
-      deleteTitikSerah: (id) =>
-        set((s) => ({ titikSerah: s.titikSerah.filter((t) => t.id !== id) })),
+      deleteTitikSerah: (id) => {
+        set((s) => ({ titikSerah: s.titikSerah.filter((t) => t.id !== id) }));
+        void dbDeleteTitikSerah(id);
+      },
 
       updateConfig: (patch) => {
         set((s) => ({ config: { ...s.config, ...patch } }));
+        void dbUpsertConfig(get().config);
         get().showToast('Pengaturan platform disimpan');
       },
 
