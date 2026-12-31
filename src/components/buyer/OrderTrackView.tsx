@@ -8,7 +8,6 @@ import {
   RefreshCw,
   ShoppingBag,
   Sparkles,
-  Store,
 } from 'lucide-react';
 import { formatRupiah } from '../../lib/format';
 import { useAppStore } from '../../store/useAppStore';
@@ -56,7 +55,6 @@ export const OrderTrackView: React.FC = () => {
   const lapak = useAppStore((s) => s.lapak);
   const activeTrackOrderId = useAppStore((s) => s.activeTrackOrderId);
   const setActiveTrackOrderId = useAppStore((s) => s.setActiveTrackOrderId);
-  const setActiveRole = useAppStore((s) => s.setActiveRole);
   const reorderFromHistory = useAppStore((s) => s.reorderFromHistory);
   const reducedMotion = useAppStore((s) => s.accessibility.reducedMotion);
 
@@ -226,12 +224,9 @@ export const OrderTrackView: React.FC = () => {
                 {route.stops.length} · Jarak rute {route.jarakKm} km
               </p>
             </div>
-            <button
-              onClick={() => setActiveRole('kurir')}
-              className="btn-soft min-h-[42px] px-4 text-xs"
-            >
-              Buka Tampilan Kurir untuk Serahkan →
-            </button>
+            <span className="rounded-full bg-wortel-muda text-wortel px-3 py-1 text-xs font-extrabold">
+              Status: {route.status.replace('_', ' ')}
+            </span>
           </div>
 
           <LeafletMap
@@ -316,16 +311,6 @@ export const OrderTrackView: React.FC = () => {
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="pt-2 border-t border-krem-gelap flex flex-wrap gap-2">
-            <button
-              onClick={() => setActiveRole('pedagang')}
-              className="btn-soft min-h-[40px] px-3.5 text-xs"
-            >
-              <Store className="w-4 h-4" />
-              Proses di Dasbor Pedagang
-            </button>
           </div>
         </div>
       </div>

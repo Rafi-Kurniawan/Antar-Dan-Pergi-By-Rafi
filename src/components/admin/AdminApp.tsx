@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MapPin,
   Plus,
@@ -8,13 +8,16 @@ import {
   Shield,
   Target,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { formatRupiah } from '../../lib/format';
+import { supabase } from '../../lib/supabase';
 import { useAppStore } from '../../store/useAppStore';
+import type { StaffProfile } from '../../store/useAuthStore';
 import type { LatLng } from '../../types/domain';
 import { LeafletMap } from '../ui/LeafletMap';
 
-type AdminTab = 'zona' | 'titik' | 'config' | 'kpi';
+type AdminTab = 'zona' | 'titik' | 'config' | 'akun' | 'kpi';
 
 export const AdminApp: React.FC = () => {
   const lapak = useAppStore((s) => s.lapak);
@@ -32,6 +35,28 @@ export const AdminApp: React.FC = () => {
   const showToast = useAppStore((s) => s.showToast);
 
   const [tab, setTab] = useState<AdminTab>('zona');
+  const [staffAccounts, setStaffAccounts] = useState<StaffProfile[]>([]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase
+      .from('profiles')
+      .select('id, email, nama, role, no_hp')
+      .order('role', { ascending: true })
+      .then(({ data }) => {
+        if (data) {
+          setStaffAccounts(
+            data.map((r) => ({
+              id: r.id,
+              email: r.email,
+              nama: r.nama,
+              role: r.role as StaffProfile['role'],
+              noHp: r.no_hp ?? '',
+            }))
+          );
+        }
+      });
+  }, []);
 
   // Polygon drawing state
   const [draftPoints, setDraftPoints] = useState<LatLng[]>([]);
@@ -131,6 +156,7 @@ export const AdminApp: React.FC = () => {
             { id: 'zona', label: 'Zona & Poligon Peta', icon: <MapPin className="w-4 h-4" /> },
             { id: 'titik', label: 'Titik Serah Kolektif', icon: <Plus className="w-4 h-4" /> },
             { id: 'config', label: 'Tarif & Kapasitas Kurir', icon: <Settings2 className="w-4 h-4" /> },
+            { id: 'akun', label: 'Akun Role & Portal', icon: <Users className="w-4 h-4" /> },
             { id: 'kpi', label: 'Monitor KPI MVP', icon: <Target className="w-4 h-4" /> },
           ] as { id: AdminTab; label: string; icon: React.ReactNode }[]
         ).map((t) => (
@@ -429,7 +455,44 @@ export const AdminApp: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: KPI Monitor (PRD Section 3) */}
+      {/* TAB 4: Staff Accounts & Role Portals */}
+      {tab === 'akun' && (
+        <div className="space-y-4">
+          <div className="card-pasar p-5 space-y-2">
+            <h2 className="text-lg font-extrabold text-tanah">
+              Akun Staf Terdaftar (Supabase Auth + RBAC)
+            </h2>
+            <p className="text-sm text-tanah-muda">
+              Setiap peran memiliki halaman khusus yang dilindungi login Supabase Auth dan verifikasi{' '}
+              <code className="px-1.5 py-0.5 rounded bg-krem font-bold">app_metadata.role</code>.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {staffAccounts.map((acc) => (
+              <div key={acc.id} className="card-pasar p-5 space-y-2">
+                <span
+                  className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold uppercase ${
+                    acc.role === 'admin'
+                      ? 'bg-tanah text-white'
+                      : acc.role === 'kurir'
+                        ? 'bg-wortel text-white'
+                        : 'bg-daun text-white'
+                  }`}
+                >
+                  {acc.role}
+                </span>
+                <h3 className="font-extrabold text-base text-tanah">{acc.nama}</h3>
+                <p className="text-xs font-bold text-tanah-muda">{acc.email}</p>
+                <p className="text-xs text-daun font-bold pt-1">
+                  Halaman khusus: <code>/{acc.role}</code>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: KPI Monitor (PRD Section 3) */}
       {tab === 'kpi' && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="card-pasar p-5 space-y-1">
