@@ -11,6 +11,7 @@ import {
   Sparkles,
   Store,
   Type,
+  User,
 } from 'lucide-react';
 import { RoleLoginGate } from './components/auth/RoleLoginGate';
 import { BuyerApp } from './components/buyer/BuyerApp';
@@ -45,11 +46,13 @@ export function App() {
   const setWaDrawerOpen = useAppStore((s) => s.setWaDrawerOpen);
   const dbConnected = useAppStore((s) => s.dbConnected);
   const hydrateFromSupabase = useAppStore((s) => s.hydrateFromSupabase);
+  const setBuyerScreen = useAppStore((s) => s.setBuyerScreen);
   const showToast = useAppStore((s) => s.showToast);
 
   const initAuth = useAuthStore((s) => s.initAuth);
   const authRole = useAuthStore((s) => s.role);
   const authProfile = useAuthStore((s) => s.profile);
+  const buyerProfile = useAuthStore((s) => s.buyerProfile);
   const signOut = useAuthStore((s) => s.signOut);
 
   const [a11yOpen, setA11yOpen] = useState(false);
@@ -97,12 +100,15 @@ export function App() {
   }, [accessibility]);
 
   const handleLogout = async () => {
+    const wasBuyer = authRole === 'pembeli';
     await signOut();
     showToast('Berhasil keluar', 'Sesi akun telah diakhiri dengan aman.');
-    navigate('/login');
+    navigate(wasBuyer ? '/' : '/login');
   };
 
   const isStaffPage = page === 'pedagang' || page === 'kurir' || page === 'admin';
+  const isStaffRoleLoggedIn =
+    authRole === 'pedagang' || authRole === 'kurir' || authRole === 'admin';
 
   return (
     <MotionConfig reducedMotion={accessibility.reducedMotion ? 'always' : 'user'}>
@@ -112,7 +118,15 @@ export function App() {
           <div className="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
             {/* Brand */}
             <button
-              onClick={() => navigate(page === 'pembeli' ? '/' : authRole ? getRoleHomePath(authRole) : '/')}
+              onClick={() =>
+                navigate(
+                  page === 'pembeli'
+                    ? '/'
+                    : isStaffRoleLoggedIn
+                      ? getRoleHomePath(authRole)
+                      : '/'
+                )
+              }
               className="flex items-center gap-2.5 text-left"
             >
               <div className="w-10 h-10 rounded-[14px] bg-daun text-white flex items-center justify-center shadow-daun shrink-0">
@@ -135,7 +149,7 @@ export function App() {
             </button>
 
             {/* Center Role Indicator when inside authenticated staff page */}
-            {isStaffPage && authRole === page && authProfile && (
+            {isStaffPage && isStaffRoleLoggedIn && authRole === page && authProfile && (
               <div className="hidden md:flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full border border-daun/20 shadow-sm">
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold ${ROLE_BADGE[authRole].color}`}
@@ -180,7 +194,7 @@ export function App() {
               </button>
 
               {/* Auth Action Button */}
-              {authRole && authProfile ? (
+              {isStaffRoleLoggedIn && authProfile ? (
                 <div className="flex items-center gap-1.5">
                   {page !== authRole && (
                     <button
@@ -208,16 +222,50 @@ export function App() {
                     <span className="hidden sm:inline">Keluar</span>
                   </button>
                 </div>
-              ) : (
-                page !== 'login' && (
+              ) : authRole === 'pembeli' && buyerProfile ? (
+                <div className="flex items-center gap-1.5">
                   <button
-                    onClick={() => navigate('/login')}
-                    className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-full bg-white border border-daun/25 text-tanah font-extrabold text-xs hover:bg-tanah hover:text-white transition-colors"
+                    onClick={() => {
+                      navigate('/');
+                      setBuyerScreen('profil');
+                    }}
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-full bg-daun text-white text-xs font-extrabold shadow-sm hover:bg-daun-gelap transition-colors"
                   >
-                    <KeyRound className="w-4 h-4" />
-                    <span>Masuk Mitra</span>
+                    <User className="w-4 h-4" />
+                    <span className="max-w-[110px] truncate">
+                      {buyerProfile.nama || 'Profil Saya'}
+                    </span>
                   </button>
-                )
+                  <button
+                    onClick={() => void handleLogout()}
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-full bg-cabai-muda text-cabai text-xs font-extrabold hover:bg-cabai hover:text-white transition-colors"
+                    title={`Keluar dari ${buyerProfile.email}`}
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span className="hidden sm:inline">Keluar</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  {page === 'pembeli' && (
+                    <button
+                      onClick={() => setBuyerScreen('profil')}
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-full bg-daun text-white font-extrabold text-xs hover:bg-daun-gelap transition-colors shadow-sm"
+                    >
+                      <User className="w-4 h-4" />
+                      <span>Masuk Pembeli</span>
+                    </button>
+                  )}
+                  {page !== 'login' && (
+                    <button
+                      onClick={() => navigate('/login')}
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-full bg-white border border-daun/25 text-tanah font-extrabold text-xs hover:bg-tanah hover:text-white transition-colors"
+                    >
+                      <KeyRound className="w-4 h-4" />
+                      <span className="hidden sm:inline">Portal Mitra</span>
+                    </button>
+                  )}
+                </div>
               )}
 
               {/* Accessibility Popover */}

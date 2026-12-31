@@ -66,6 +66,7 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
   const initialized = useAuthStore((s) => s.initialized);
   const loading = useAuthStore((s) => s.loading);
   const profile = useAuthStore((s) => s.profile);
+  const buyerProfile = useAuthStore((s) => s.buyerProfile);
   const role = useAuthStore((s) => s.role);
   const error = useAuthStore((s) => s.error);
   const signIn = useAuthStore((s) => s.signIn);
@@ -96,25 +97,35 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
   }
 
   // Case 2: User is already logged in on generic /login portal
-  if (!requiredRole && role && profile) {
+  if (!requiredRole && role && (profile || buyerProfile)) {
+    const activeName = profile?.nama ?? buyerProfile?.nama ?? 'Pengguna';
+    const activeEmail = profile?.email ?? buyerProfile?.email ?? '';
+    const isBuyer = role === 'pembeli';
+    const targetPath = isBuyer ? '/' : getRoleHomePath(role);
     return (
       <div className="max-w-md mx-auto my-8 card-pasar p-6 text-center space-y-4">
-        <div className={`w-14 h-14 rounded-[18px] mx-auto flex items-center justify-center ${ROLE_META[role].badgeBg}`}>
-          {ROLE_META[role].icon}
+        <div
+          className={`w-14 h-14 rounded-[18px] mx-auto flex items-center justify-center ${
+            isBuyer ? 'bg-daun text-white' : ROLE_META[role].badgeBg
+          }`}
+        >
+          {isBuyer ? <Store className="w-6 h-6" /> : ROLE_META[role].icon}
         </div>
         <div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-daun">
             Sudah Masuk Sebagai {role.toUpperCase()}
           </span>
-          <h1 className="text-xl font-extrabold text-tanah mt-1">{profile.nama}</h1>
-          <p className="text-sm text-tanah-muda">{profile.email}</p>
+          <h1 className="text-xl font-extrabold text-tanah mt-1">{activeName}</h1>
+          <p className="text-sm text-tanah-muda">{activeEmail}</p>
         </div>
         <div className="space-y-2.5 pt-2">
           <button
-            onClick={() => navigateTo(getRoleHomePath(role))}
+            onClick={() => navigateTo(targetPath)}
             className="btn-primary w-full"
           >
-            Masuk ke Halaman {role.charAt(0).toUpperCase() + role.slice(1)} (/{role})
+            {isBuyer
+              ? 'Kembali ke Halaman Belanja Pembeli (/)'
+              : `Masuk ke Halaman ${role.charAt(0).toUpperCase() + role.slice(1)} (/${role})`}
           </button>
           <button
             onClick={() => void signOut()}
@@ -129,7 +140,11 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
   }
 
   // Case 3: Logged in, but WRONG role for this protected route (RBAC enforcement!)
-  if (requiredRole && role && role !== requiredRole && profile) {
+  if (requiredRole && role && role !== requiredRole && (profile || buyerProfile)) {
+    const activeName = profile?.nama ?? buyerProfile?.nama ?? 'Pengguna';
+    const activeEmail = profile?.email ?? buyerProfile?.email ?? '';
+    const isBuyer = role === 'pembeli';
+    const homePath = isBuyer ? '/' : getRoleHomePath(role);
     return (
       <div className="max-w-lg mx-auto my-8 card-pasar p-6 sm:p-7 space-y-4 border-2 border-cabai/30">
         <div className="flex items-start gap-3">
@@ -144,7 +159,7 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
               Akun Anda bukan akun {requiredRole}
             </h1>
             <p className="text-sm text-tanah-muda mt-1 leading-relaxed">
-              Saat ini Anda login sebagai <strong>{profile.nama}</strong> ({profile.email}) dengan role{' '}
+              Saat ini Anda login sebagai <strong>{activeName}</strong> ({activeEmail}) dengan role{' '}
               <strong className="uppercase text-daun">{role}</strong>. Halaman{' '}
               <code className="px-1.5 py-0.5 rounded bg-krem font-bold">/{requiredRole}</code> hanya dapat dibuka oleh akun dengan role{' '}
               <strong className="uppercase">{requiredRole}</strong>.
@@ -154,10 +169,12 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
 
         <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
           <button
-            onClick={() => navigateTo(getRoleHomePath(role))}
+            onClick={() => navigateTo(homePath)}
             className="btn-primary flex-1 text-sm"
           >
-            Buka Halaman {role.charAt(0).toUpperCase() + role.slice(1)} Saya (/{role})
+            {isBuyer
+              ? 'Kembali ke Halaman Pembeli (/)'
+              : `Buka Halaman ${role.charAt(0).toUpperCase() + role.slice(1)} Saya (/${role})`}
           </button>
           <button
             onClick={() => void signOut()}
@@ -187,7 +204,7 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
       return;
     }
 
-    navigateTo(getRoleHomePath(res.role));
+    navigateTo(res.role === 'pembeli' ? '/' : getRoleHomePath(res.role));
   };
 
   return (

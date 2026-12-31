@@ -61,7 +61,8 @@ export type BuyerScreen =
   | 'slot'
   | 'checkout'
   | 'lacak'
-  | 'riwayat';
+  | 'riwayat'
+  | 'profil';
 
 export interface CheckoutDraft {
   mode: OrderMode;
