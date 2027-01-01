@@ -424,11 +424,11 @@ export const useAppStore = create<AppState>()(
           'pembeli',
           isQris
             ? `🧾 Pesanan ${kode} (${formatRupiah(total)}) menunggu pembayaran QRIS selama 15 menit.`
-            : `✅ Pesanan ${kode} (Tunai ${formatRupiah(total)}) diterima Lapak Antar Dan Pergi! Kode serah Anda: ${kodeSerah}.`
+            : `✅ Pesanan ${kode} (Tunai ${formatRupiah(total)}) diterima Lapak Ambil dan Antar (LAA)! Kode serah Anda: ${kodeSerah}.`
         );
         nextWa = pushWa(
           nextWa,
-          'Lapak Antar Dan Pergi (Pedagang)',
+          'Lapak Ambil dan Antar (LAA) (Pedagang)',
           'pedagang',
           `🔔 Pesanan baru ${kode} dari ${newOrder.pembeliNama} (${newOrder.mode === 'ambil' ? 'Ambil' : 'Antar'} ${slot.jamMulai}–${slot.jamSelesai}) · ${formatRupiah(total)}`
         );
@@ -498,7 +498,7 @@ export const useAppStore = create<AppState>()(
         const paidOrder = nextOrders.find((o) => o.id === orderId);
         if (paidOrder) void dbUpsertOrders([paidOrder]);
         void dbUpsertWa(nextWa);
-        state.showToast('Pembayaran QRIS Berhasil!', `Pesanan ${order.kode} diteruskan ke Lapak Antar Dan Pergi.`);
+        state.showToast('Pembayaran QRIS Berhasil!', `Pesanan ${order.kode} diteruskan ke Lapak Ambil dan Antar (LAA).`);
       },
 
       expireQrisOrder: (orderId) => {
@@ -734,9 +734,9 @@ export const useAppStore = create<AppState>()(
         );
 
         const waMsgMap: Partial<Record<OrderStatus, string>> = {
-          DIKEMAS: `🥬 Pesanan ${target.kode} sedang dipilih & dikemas segar oleh Lapak Antar Dan Pergi.`,
-          SIAP_AMBIL: `🛍️ Pesanan ${target.kode} SUDAH SIAP AMBIL di Lapak Antar Dan Pergi! Tunjukkan kode: ${target.kodeSerah}.`,
-          SELESAI: `🎉 Pesanan ${target.kode} selesai diterima! Selamat masak hari ini bersama Ambil dan Pergi.`,
+          DIKEMAS: `🥬 Pesanan ${target.kode} sedang dipilih & dikemas segar oleh Lapak Ambil dan Antar (LAA).`,
+          SIAP_AMBIL: `🛍️ Pesanan ${target.kode} SUDAH SIAP AMBIL di Lapak Ambil dan Antar (LAA)! Tunjukkan kode: ${target.kodeSerah}.`,
+          SELESAI: `🎉 Pesanan ${target.kode} selesai diterima! Selamat masak hari ini bersama Lapak Ambil dan Antar (LAA).`,
           DIBATALKAN: `⚠️ Pesanan ${target.kode} dibatalkan (${keterangan ?? 'oleh lapak'}).`,
         };
 
@@ -829,7 +829,7 @@ export const useAppStore = create<AppState>()(
         }
         nextWa = pushWa(
           nextWa,
-          'Lapak Antar Dan Pergi (Pedagang)',
+          'Lapak Ambil dan Antar (LAA) (Pedagang)',
           'pedagang',
           `📦 Cut-off ${slot.label} selesai! ${newRoutes.length} rute terbentuk untuk ${updatedOrderMap.size} pesanan. Daftar kemas per rute sudah siap dicetak.`
         );
@@ -1101,7 +1101,7 @@ export const useAppStore = create<AppState>()(
           state.waLogs,
           `${order.pembeliNama} (${maskPhone(order.pembeliHp)})`,
           'pembeli',
-          `🌿 Pesanan ${order.kode} telah diterima! Terima kasih belanja di Lapak Antar Dan Pergi. Selamat masak!`
+          `🌿 Pesanan ${order.kode} telah diterima! Terima kasih belanja di Lapak Ambil dan Antar (LAA). Selamat masak!`
         );
 
         if (state.accessibility.soundEnabled) playNotificationChime();
@@ -1194,7 +1194,7 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: 'ambil-dan-pergi-mvp-v2',
+      name: 'laa-mvp-v3',
       partialize: (state) => ({
         lapak: state.lapak,
         config: state.config,

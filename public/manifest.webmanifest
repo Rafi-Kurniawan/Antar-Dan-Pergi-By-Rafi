@@ -1,16 +1,16 @@
 {
-  "name": "Ambil dan Pergi",
-  "short_name": "AmbilPergi",
-  "description": "Pre-order lapak sayur & bumbu lokal dengan slot ambil dan antar gabungan murah per zona.",
+  "name": "Lapak Ambil dan Antar (LAA)",
+  "short_name": "LAA Kebumen",
+  "description": "Lapak Ambil dan Antar (LAA) — Pre-order lapak sayur & bumbu lokal Kebumen dengan slot ambil dan antar gabungan murah per zona.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFF8EC",
   "theme_color": "#2E9E5B",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/images/logo-laa.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
     }
   ]
 }

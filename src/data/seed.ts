@@ -12,9 +12,9 @@ import type {
 
 export const SEED_LAPAK: Lapak = {
   id: 'lapak-antar-dan-pergi',
-  nama: 'Lapak Antar Dan Pergi',
-  pemilik: 'Tim Lapak Antar Dan Pergi',
-  slug: 'antar-dan-pergi',
+  nama: 'Lapak Ambil dan Antar (LAA)',
+  pemilik: 'Tim Lapak Ambil dan Antar (LAA)',
+  slug: 'laa',
   alamat: 'Jl. Pahlawan No. 18, dekat Pasar Tumenggungan, Kebumen, Jawa Tengah',
   lokasi: { lat: -7.6716, lng: 109.6544 },
   jamBuka: '05.00',
@@ -513,7 +513,7 @@ export const SEED_ORDERS: Pesanan[] = [
     createdAt: nowIso,
     statusLog: [
       { status: 'DIBAYAR', waktu: '04:48', oleh: 'Sistem QRIS' },
-      { status: 'DIKEMAS', waktu: '05:15', oleh: 'Lapak Antar Dan Pergi' },
+      { status: 'DIKEMAS', waktu: '05:15', oleh: 'Lapak Ambil dan Antar (LAA)' },
       { status: 'MASUK_RUTE', waktu: '05:00', oleh: 'Mesin Batching', keterangan: 'RUTE-MEL-1 · Stop #2' },
       { status: 'DIJEMPUT_KURIR', waktu: '05:52', oleh: 'Rian Pratama' },
       { status: 'DALAM_PERJALANAN', waktu: '06:04', oleh: 'Rian Pratama', keterangan: 'Kurir menuju Stop #2' },
@@ -564,7 +564,7 @@ export const SEED_ORDERS: Pesanan[] = [
     createdAt: nowIso,
     statusLog: [
       { status: 'TUNAI', waktu: '04:40', oleh: 'Pembeli' },
-      { status: 'DIKEMAS', waktu: '05:10', oleh: 'Lapak Antar Dan Pergi' },
+      { status: 'DIKEMAS', waktu: '05:10', oleh: 'Lapak Ambil dan Antar (LAA)' },
       { status: 'MASUK_RUTE', waktu: '05:00', oleh: 'Mesin Batching' },
       { status: 'DIJEMPUT_KURIR', waktu: '05:52', oleh: 'Rian Pratama' },
       { status: 'SELESAI', waktu: '06:02', oleh: 'Rian Pratama', keterangan: 'Kode serah 6192 terverifikasi · Tunai Rp22.000' },
@@ -615,7 +615,7 @@ export const SEED_ORDERS: Pesanan[] = [
     createdAt: nowIso,
     statusLog: [
       { status: 'TUNAI', waktu: '04:55', oleh: 'Pembeli' },
-      { status: 'DIKEMAS', waktu: '05:18', oleh: 'Lapak Antar Dan Pergi' },
+      { status: 'DIKEMAS', waktu: '05:18', oleh: 'Lapak Ambil dan Antar (LAA)' },
       { status: 'MASUK_RUTE', waktu: '05:00', oleh: 'Mesin Batching' },
       { status: 'DIJEMPUT_KURIR', waktu: '05:52', oleh: 'Rian Pratama' },
       { status: 'DALAM_PERJALANAN', waktu: '06:04', oleh: 'Rian Pratama' },
@@ -660,8 +660,8 @@ export const SEED_ORDERS: Pesanan[] = [
     createdAt: nowIso,
     statusLog: [
       { status: 'DIBAYAR', waktu: '05:35', oleh: 'Sistem QRIS' },
-      { status: 'DIKEMAS', waktu: '05:45', oleh: 'Lapak Antar Dan Pergi' },
-      { status: 'SIAP_AMBIL', waktu: '05:55', oleh: 'Lapak Antar Dan Pergi', keterangan: 'Kantong sudah siap di rak Ambil' },
+      { status: 'DIKEMAS', waktu: '05:45', oleh: 'Lapak Ambil dan Antar (LAA)' },
+      { status: 'SIAP_AMBIL', waktu: '05:55', oleh: 'Lapak Ambil dan Antar (LAA)', keterangan: 'Kantong sudah siap di rak Ambil' },
     ],
   },
   // Queued orders in Gelombang Pagi 2 (slot-antar-2) waiting for cut-off batching!
@@ -838,7 +838,7 @@ export const SEED_WA_LOGS: WaNotification[] = [
     id: 'wa-2',
     tujuan: 'Dina (0819****655)',
     role: 'pembeli',
-    pesan: '🛍️ Pesanan AP-A08 sudah SIAP AMBIL di Lapak Antar Dan Pergi untuk slot 06:00–06:30. Tunjukkan kode: 7741.',
+    pesan: '🛍️ Pesanan AP-A08 sudah SIAP AMBIL di Lapak Ambil dan Antar (LAA) untuk slot 06:00–06:30. Tunjukkan kode: 7741.',
     waktu: '05:55',
     dibaca: false,
   },
@@ -846,7 +846,7 @@ export const SEED_WA_LOGS: WaNotification[] = [
     id: 'wa-3',
     tujuan: 'Rian Pratama (Kurir)',
     role: 'kurir',
-    pesan: '🗺️ RUTE-MEL-1 (Zona Melati, 3 stop, 4,1 km) siap dijemput di Lapak Antar Dan Pergi pukul 05:50.',
+    pesan: '🗺️ RUTE-MEL-1 (Zona Melati, 3 stop, 4,1 km) siap dijemput di Lapak Ambil dan Antar (LAA) pukul 05:50.',
     waktu: '05:01',
     dibaca: true,
   },

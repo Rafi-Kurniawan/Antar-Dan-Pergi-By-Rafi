@@ -32,7 +32,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
   zoom = 14,
   heightClass = 'h-72',
   lapakLokasi,
-  lapakNama = 'Lapak Antar Dan Pergi',
+  lapakNama = 'Lapak Ambil dan Antar (LAA)',
   zones = [],
   titikSerahList = [],
   selectedTitikSerahId,
@@ -135,12 +135,12 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       }
     }
 
-    // 3. Lapak Marker
+    // 3. Lapak Marker (Handcrafted LAA emblem)
     if (lapakLokasi) {
       const lapakMarker = L.marker([lapakLokasi.lat, lapakLokasi.lng], {
         icon: makeDivIcon(
-          `<div style="width:38px;height:38px;border-radius:14px;background:#2E9E5B;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(46,158,91,0.45)">🥬</div>`,
-          [38, 38]
+          `<div style="width:44px;height:44px;border-radius:999px;overflow:hidden;border:3px solid #2E9E5B;background:#FFF8EC;box-shadow:0 4px 12px rgba(46,158,91,0.45)"><img src="/images/logo-laa.jpg" alt="LAA" style="width:100%;height:100%;object-fit:cover;transform:scale(1.28)" /></div>`,
+          [44, 44]
         ),
       });
       lapakMarker.bindPopup(`<strong>${lapakNama}</strong><br/>Titik awal rute & ambil`);

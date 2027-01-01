@@ -392,7 +392,7 @@ export const StallCatalogView: React.FC = () => {
 
               <div className="mt-4">
                 <label className="block text-sm font-bold text-tanah mb-1.5">
-                  Catatan untuk Lapak Antar Dan Pergi (opsional)
+                  Catatan untuk Lapak Ambil dan Antar (LAA) (opsional)
                 </label>
                 <input
                   type="text"

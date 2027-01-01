@@ -129,15 +129,19 @@ export function App() {
               }
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="w-10 h-10 rounded-[14px] bg-daun text-white flex items-center justify-center shadow-daun shrink-0">
-                <span className="text-xl leading-none">🥬</span>
+              <div className="w-11 h-11 rounded-full overflow-hidden bg-krem ring-2 ring-daun/30 shadow-daun shrink-0">
+                <img
+                  src="/images/logo-laa.jpg"
+                  alt="Logo Lapak Ambil dan Antar (LAA)"
+                  className="w-full h-full object-cover scale-[1.28]"
+                />
               </div>
               <div className="leading-tight">
-                <p className="font-extrabold text-base sm:text-lg tracking-tight text-tanah">
-                  Ambil dan Pergi
+                <p className="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-tanah">
+                  Lapak Ambil dan Antar <span className="text-daun">(LAA)</span>
                 </p>
                 <p className="text-[11px] font-semibold text-daun hidden sm:flex items-center gap-1.5">
-                  <span>Pre-order Lapak & Antar Gabungan</span>
+                  <span>Pre-order Sayur & Antar Gabungan Kebumen</span>
                   {dbConnected && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-daun-muda px-2 py-0.5 text-[10px] font-extrabold text-daun">
                       <span className="w-1.5 h-1.5 rounded-full bg-daun" />
@@ -357,9 +361,18 @@ export function App() {
         {page === 'pembeli' && (
           <footer className="no-print mt-auto border-t border-daun/15 bg-white/70">
             <div className="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-tanah-muda">
-              <p className="font-semibold">
-                © Ambil dan Pergi · Lapak Antar Dan Pergi, Kebumen
-              </p>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-daun/25 shrink-0">
+                  <img
+                    src="/images/logo-laa.jpg"
+                    alt="LAA"
+                    className="w-full h-full object-cover scale-[1.28]"
+                  />
+                </div>
+                <p className="font-semibold">
+                  © Lapak Ambil dan Antar (LAA) · Kebumen, Jawa Tengah
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-tanah">Portal Khusus (Wajib Login):</span>
                 <button

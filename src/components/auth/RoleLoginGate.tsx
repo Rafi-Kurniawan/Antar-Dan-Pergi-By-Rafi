@@ -248,6 +248,20 @@ export const RoleLoginGate: React.FC<RoleLoginGateProps> = ({ requiredRole, chil
       </div>
 
       <div className="card-pasar p-6 sm:p-7 space-y-5">
+        <div className="flex items-center gap-3 pb-3 border-b border-krem-gelap">
+          <div className="w-12 h-12 rounded-full overflow-hidden ring-2 ring-daun/25 shadow-sm shrink-0">
+            <img
+              src="/images/logo-laa.jpg"
+              alt="Logo LAA"
+              className="w-full h-full object-cover scale-[1.28]"
+            />
+          </div>
+          <div>
+            <p className="font-extrabold text-sm text-tanah">Lapak Ambil dan Antar (LAA)</p>
+            <p className="text-xs text-tanah-muda">Kebumen, Jawa Tengah</p>
+          </div>
+        </div>
+
         <div className="flex items-start gap-3.5">
           <div
             className={`w-13 h-13 p-3 rounded-[16px] flex items-center justify-center shrink-0 ${meta.badgeBg}`}

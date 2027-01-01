@@ -154,7 +154,7 @@ export const CheckoutView: React.FC = () => {
                 Pesanan Dibatalkan Otomatis
               </h2>
               <p className="text-sm text-tanah">
-                Batas bayar 15 menit habis. Seluruh stok produk di Lapak Antar Dan Pergi dan kuota slot sudah dikembalikan otomatis (AC-03).
+                Batas bayar 15 menit habis. Seluruh stok produk di Lapak Ambil dan Antar (LAA) dan kuota slot sudah dikembalikan otomatis (AC-03).
               </p>
               <button
                 onClick={() => {
@@ -211,7 +211,7 @@ export const CheckoutView: React.FC = () => {
                   )}
                 </svg>
                 <span className="text-[11px] font-extrabold tracking-widest text-tanah-muda mt-1">
-                  QRIS · LAPAK ANTAR DAN PERGI
+                  QRIS · LAPAK AMBIL DAN ANTAR (LAA)
                 </span>
               </div>
 

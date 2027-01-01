@@ -152,7 +152,7 @@ export const OrderTrackView: React.FC = () => {
               {order.kodeSerah.split('').join(' ')}
             </p>
             <p className="text-[11px] text-tanah-muda">
-              Tunjukkan ke {order.mode === 'ambil' ? 'Lapak Antar Dan Pergi' : 'Kurir'}
+              Tunjukkan ke {order.mode === 'ambil' ? 'Lapak Ambil dan Antar (LAA)' : 'Kurir'}
             </p>
           </div>
         </div>

@@ -276,94 +276,64 @@ export const StallHeroBanner: React.FC<StallHeroProps> = ({
 
   const skyStyles = {
     subuh: {
-      gradient: 'from-[#2B3263] via-[#6B5489] to-[#F29F7C]',
+      overlay: 'from-[#1F2347]/90 via-[#352C52]/70 to-[#9A5B47]/35',
       badge: 'Subuh · Petik Segar',
-      sunColor: '#FFD17A',
-      sunY: 54,
-      textClass: 'text-white',
-      subTextClass: 'text-white/90',
+      imgFilter: 'brightness-[0.82] saturate-[0.95] contrast-[1.06]',
     },
     pagi: {
-      gradient: 'from-[#7FD4F8] via-[#B8EAD8] to-[#FFF4CF]',
+      overlay: 'from-[#1E2E22]/85 via-[#2B3A29]/55 to-transparent',
       badge: 'Pagi Cerah · Ramai Segar',
-      sunColor: '#F5B700',
-      sunY: 28,
-      textClass: 'text-tanah',
-      subTextClass: 'text-tanah/80',
+      imgFilter: 'brightness-[0.98] saturate-[1.06]',
     },
     sore: {
-      gradient: 'from-[#FF9955] via-[#FFB973] to-[#FFE4B5]',
+      overlay: 'from-[#4A2512]/88 via-[#7A3F1A]/58 to-[#D97736]/25',
       badge: 'Sore Hangat · Belanja Pulang Kerja',
-      sunColor: '#FFE066',
-      sunY: 42,
-      textClass: 'text-tanah',
-      subTextClass: 'text-tanah/85',
+      imgFilter: 'brightness-[0.92] sepia-[0.18] saturate-[1.15]',
     },
   }[phase];
 
   return (
-    <div
-      className={`relative overflow-hidden rounded-[24px] bg-gradient-to-br ${skyStyles.gradient} p-5 sm:p-6 shadow-daun border border-white/50`}
-    >
-      {/* Decorative morning sun & clouds SVG */}
-      <svg
-        viewBox="0 0 360 150"
-        className="pointer-events-none absolute right-0 top-0 h-full w-64 sm:w-80 opacity-95"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle cx="290" cy={skyStyles.sunY} r="26" fill={skyStyles.sunColor} opacity="0.92" />
-        <circle cx="290" cy={skyStyles.sunY} r="38" fill={skyStyles.sunColor} opacity="0.22" />
-        {/* Soft clouds */}
-        <path d="M180 34 C180 27 188 22 195 25 C200 18 214 20 216 29 C222 30 224 38 218 40 H184 C180 40 180 36 180 34 Z" fill="#FFFFFF" opacity="0.65" />
-        {/* Stylized Vegetable Stall */}
-        {/* Awning */}
-        <path d="M150 72 L162 52 H324 L336 72 Z" fill="#E0452B" />
-        <path d="M174 72 L182 52 H204 L198 72 Z" fill="#FFF8EC" />
-        <path d="M222 72 L226 52 H248 L246 72 Z" fill="#FFF8EC" />
-        <path d="M270 72 L270 52 H292 L294 72 Z" fill="#FFF8EC" />
-        {/* Awning scallops */}
-        <circle cx="162" cy="72" r="12" fill="#E0452B" />
-        <circle cx="186" cy="72" r="12" fill="#FFF8EC" />
-        <circle cx="210" cy="72" r="12" fill="#E0452B" />
-        <circle cx="234" cy="72" r="12" fill="#FFF8EC" />
-        <circle cx="258" cy="72" r="12" fill="#E0452B" />
-        <circle cx="282" cy="72" r="12" fill="#FFF8EC" />
-        <circle cx="306" cy="72" r="12" fill="#E0452B" />
-        <circle cx="324" cy="72" r="12" fill="#FFF8EC" />
-        {/* Stall poles & counter */}
-        <rect x="166" y="76" width="8" height="68" fill="#8C5B32" />
-        <rect x="312" y="76" width="8" height="68" fill="#8C5B32" />
-        <rect x="162" y="106" width="162" height="44" rx="6" fill="#C98A55" />
-        <rect x="158" y="102" width="170" height="10" rx="4" fill="#8C5B32" />
-        {/* Produce baskets on counter */}
-        <circle cx="192" cy="96" r="11" fill="#2E9E5B" />
-        <circle cx="204" cy="98" r="9" fill="#3BB86D" />
-        <circle cx="234" cy="97" r="10" fill="#E0452B" />
-        <circle cx="246" cy="98" r="8" fill="#FF8A3D" />
-        <circle cx="276" cy="97" r="10" fill="#F5B700" />
-        <circle cx="290" cy="98" r="9" fill="#2E9E5B" />
-      </svg>
+    <div className="relative overflow-hidden rounded-[24px] min-h-[210px] sm:min-h-[235px] p-5 sm:p-7 shadow-daun-lg border border-daun/20 flex items-end">
+      {/* Realistic Javanese Morning Market Backdrop */}
+      <img
+        src="/images/hero-lapak-laa.jpg"
+        alt="Suasana pasar pagi Lapak Ambil dan Antar (LAA) Kebumen"
+        className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-500 ${skyStyles.imgFilter}`}
+      />
+      {/* Time-of-day atmospheric scrim for crisp readability */}
+      <div
+        className={`absolute inset-0 bg-gradient-to-r ${skyStyles.overlay} transition-all duration-500`}
+      />
 
-      <div className="relative z-10 max-w-lg">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-bold text-tanah shadow-sm backdrop-blur-sm">
-          <span className="h-2 w-2 rounded-full bg-daun" />
-          {skyStyles.badge} · Buka {jamBuka}–{jamTutup}
-        </span>
+      <div className="relative z-10 max-w-2xl flex items-start gap-4">
+        <div className="hidden sm:block w-16 h-16 rounded-full overflow-hidden bg-krem ring-3 ring-white/90 shadow-lg shrink-0 mt-1">
+          <img
+            src="/images/logo-laa.jpg"
+            alt="Logo LAA"
+            className="w-full h-full object-cover scale-[1.28]"
+          />
+        </div>
 
-        <h1 className={`mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight ${skyStyles.textClass}`}>
-          {lapakNama}
-        </h1>
-        <p className={`mt-1 text-sm sm:text-base font-medium leading-snug ${skyStyles.subTextClass}`}>
-          {alamat}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <span className="rounded-full bg-daun text-white px-3 py-1 text-xs font-bold shadow-sm">
-            Pre-order tanpa antre
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-xs font-extrabold text-tanah shadow-sm backdrop-blur-sm">
+            <span className="h-2 w-2 rounded-full bg-daun" />
+            {skyStyles.badge} · Buka {jamBuka}–{jamTutup}
           </span>
-          <span className="rounded-full bg-white/90 text-tanah px-3 py-1 text-xs font-bold shadow-sm">
-            Antar gabungan hemat ≥50% vs ojol
-          </span>
+
+          <h1 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-sm">
+            {lapakNama}
+          </h1>
+          <p className="mt-1 text-sm sm:text-base font-medium leading-snug text-white/92 drop-shadow-sm">
+            {alamat}
+          </p>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            <span className="rounded-full bg-daun text-white px-3.5 py-1 text-xs font-extrabold shadow-sm">
+              Pre-order tanpa antre
+            </span>
+            <span className="rounded-full bg-white/92 text-tanah px-3.5 py-1 text-xs font-extrabold shadow-sm">
+              Antar gabungan hemat ≥50% vs ojol
+            </span>
+          </div>
         </div>
       </div>
     </div>

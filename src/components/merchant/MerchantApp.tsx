@@ -147,7 +147,7 @@ export const MerchantApp: React.FC = () => {
       showToast('Pesanan Ambil tidak ditemukan', `Tidak ada pesanan ambil aktif dengan kode "${code}".`, 'warning');
       return;
     }
-    updateOrderStatus(match.id, 'SELESAI', 'Lapak Antar Dan Pergi', `Diserahkan ke pembeli via kode ${code}`);
+    updateOrderStatus(match.id, 'SELESAI', 'Lapak Ambil dan Antar (LAA)', `Diserahkan ke pembeli via kode ${code}`);
     setHandoverCodeLookup('');
   };
 
@@ -384,7 +384,7 @@ export const MerchantApp: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {(o.status === 'DIBAYAR' || o.status === 'TUNAI') && (
                       <button
-                        onClick={() => updateOrderStatus(o.id, 'DIKEMAS', 'Lapak Antar Dan Pergi')}
+                        onClick={() => updateOrderStatus(o.id, 'DIKEMAS', 'Lapak Ambil dan Antar (LAA)')}
                         className="btn-soft min-h-[42px] px-4 text-xs"
                       >
                         Mulai Kemas
@@ -397,7 +397,7 @@ export const MerchantApp: React.FC = () => {
                             updateOrderStatus(
                               o.id,
                               'SIAP_AMBIL',
-                              'Lapak Antar Dan Pergi',
+                              'Lapak Ambil dan Antar (LAA)',
                               'Kantong siap diambil di rak depan (AC-07)'
                             )
                           }
@@ -408,7 +408,7 @@ export const MerchantApp: React.FC = () => {
                       )}
                     {o.mode === 'ambil' && o.status === 'SIAP_AMBIL' && (
                       <button
-                        onClick={() => updateOrderStatus(o.id, 'SELESAI', 'Lapak Antar Dan Pergi')}
+                        onClick={() => updateOrderStatus(o.id, 'SELESAI', 'Lapak Ambil dan Antar (LAA)')}
                         className="btn-primary min-h-[42px] px-4 text-xs"
                       >
                         <CheckCircle2 className="w-4 h-4" />

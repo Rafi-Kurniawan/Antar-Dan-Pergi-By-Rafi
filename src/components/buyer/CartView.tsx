@@ -34,7 +34,7 @@ export const CartView: React.FC = () => {
           Keranjang belanja masih kosong
         </h2>
         <p className="mt-1.5 text-base text-tanah-muda">
-          Yuk pilih sayur petik subuh dan bumbu dapur segar dari Lapak Antar Dan Pergi!
+          Yuk pilih sayur petik subuh dan bumbu dapur segar dari Lapak Ambil dan Antar (LAA)!
         </p>
         <button
           onClick={() => setBuyerScreen('lapak')}
